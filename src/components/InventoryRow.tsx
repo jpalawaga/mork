@@ -322,15 +322,18 @@ export default function InventoryRow({
               type="button"
               onClick={() => onFire(item.ammoType!)}
               disabled={!canFire}
-              aria-label={`Fire ${item.name}`}
-              className={`flex h-10 shrink-0 items-center gap-1 border-2 px-2 font-display text-xs uppercase transition-colors ${
+              aria-label={
+                canFire
+                  ? `Fire ${item.name} (${remaining} ${item.ammoType}s left)`
+                  : `${item.name} out of ${item.ammoType}s`
+              }
+              className={`shrink-0 border px-1.5 py-0.5 font-display text-[0.65rem] uppercase tracking-wider transition-colors ${
                 canFire
                   ? "border-blood/60 text-blood hover:border-blood hover:bg-blood hover:text-bone"
                   : "cursor-not-allowed border-bone/15 text-bone/20"
               }`}
             >
-              <span>Fire</span>
-              <span className="tabular-nums opacity-80">{remaining}</span>
+              Fire
             </button>
           );
         })()}
