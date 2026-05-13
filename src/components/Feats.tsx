@@ -1,6 +1,7 @@
 import { useStore } from "../store";
 import type { Feat } from "../types";
 import SectionHead from "./SectionHead";
+import FeatRow from "./FeatRow";
 
 export default function Feats({ feats }: { feats: Feat[] }) {
   const addFeat = useStore((s) => s.addFeat);
@@ -25,42 +26,14 @@ export default function Feats({ feats }: { feats: Feat[] }) {
         <p className="text-xs text-bone/40">None yet.</p>
       ) : (
         <ul className="space-y-2">
-          {feats.map((f) => {
-            const hasContent = f.name.length > 0 || f.desc.length > 0;
-            return (
-              <li key={f.id} className="border border-bone/20 bg-ash p-2">
-                <div className="flex items-center gap-2">
-                  <input
-                    className="h-10 flex-1 bg-transparent font-display uppercase text-bone placeholder:text-bone/20 focus:outline-none"
-                    placeholder="Feat name"
-                    value={f.name}
-                    onChange={(e) =>
-                      updateFeat(f.id, { name: e.target.value })
-                    }
-                  />
-                  <button
-                    type="button"
-                    onClick={() => removeFeat(f.id)}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center text-bone/40 hover:text-blood"
-                    aria-label="Remove feat"
-                  >
-                    ✕
-                  </button>
-                </div>
-                {hasContent && (
-                  <textarea
-                    className="mt-1 w-full resize-none bg-transparent text-sm text-bone/80 placeholder:text-bone/20 focus:outline-none"
-                    rows={2}
-                    placeholder="Description / effect"
-                    value={f.desc}
-                    onChange={(e) =>
-                      updateFeat(f.id, { desc: e.target.value })
-                    }
-                  />
-                )}
-              </li>
-            );
-          })}
+          {feats.map((f) => (
+            <FeatRow
+              key={f.id}
+              feat={f}
+              onUpdate={(patch) => updateFeat(f.id, patch)}
+              onRemove={() => removeFeat(f.id)}
+            />
+          ))}
         </ul>
       )}
     </section>
