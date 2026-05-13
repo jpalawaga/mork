@@ -1,23 +1,29 @@
+import type { AmmoKind } from "./types";
+
 export interface CatalogItem {
   name: string;
   priceSilver?: number;
   priceNote?: string;
   damage?: string;
   note?: string;
+  count?: number;
+  ammoType?: AmmoKind;
+  ammoKind?: AmmoKind;
 }
 
 export const CATALOG: CatalogItem[] = [
+  { name: "Arrows", priceSilver: 10, count: 20, ammoKind: "arrow" },
   { name: "Backpack", priceSilver: 6, note: "Holds 7 normal-sized items" },
   { name: "Battle axe", priceSilver: 35, damage: "d8" },
   { name: "Bear trap", priceSilver: 20, note: "Presence DR14 to spot, d8 damage" },
   { name: "Blanket", priceSilver: 4 },
-  { name: "Bolts (10)", priceSilver: 10 },
-  { name: "Bow", priceSilver: 25, damage: "d6" },
+  { name: "Bolts", priceSilver: 10, count: 10, ammoKind: "bolt" },
+  { name: "Bow", priceSilver: 25, damage: "d6", ammoType: "arrow" },
   { name: "Caltrops", priceSilver: 7, note: "d4 damage + infection on 1 in 6" },
   { name: "Chalk", priceSilver: 1 },
   { name: "Chewing tobacco", priceSilver: 1 },
   { name: "Club", priceSilver: 10, damage: "d6" },
-  { name: "Crossbow", priceSilver: 40, damage: "d8" },
+  { name: "Crossbow", priceSilver: 40, damage: "d8", ammoType: "bolt" },
   { name: "Crowbar", priceSilver: 8 },
   { name: "Crucifix, silver", priceSilver: 60 },
   { name: "Crucifix, wood", priceSilver: 8 },
@@ -67,14 +73,13 @@ export const CATALOG: CatalogItem[] = [
     priceSilver: 66,
     priceNote: "66+d6",
   },
-  { name: "Quiver (20 arrows)", priceSilver: 10 },
   { name: "Rope", priceSilver: 4, note: "30 feet" },
   { name: "Sack", priceSilver: 3, note: "Holds 10 normal-sized items" },
   { name: "Salt", priceSilver: 4 },
   { name: "Scissors", priceSilver: 9 },
   { name: "Scroll", priceSilver: 50, note: "~50s to the right buyer" },
   { name: "Sharp needle", priceSilver: 3 },
-  { name: "Shortbow", priceSilver: 13, damage: "d4" },
+  { name: "Shortbow", priceSilver: 13, damage: "d4", ammoType: "arrow" },
   { name: "Shortsword", priceSilver: 20, damage: "d4" },
   { name: "Sling", priceSilver: 8, damage: "d4" },
   { name: "Small wagon", priceSilver: 25 },

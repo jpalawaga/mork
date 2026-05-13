@@ -12,12 +12,17 @@ export interface Pool {
   max: number;
 }
 
+export type AmmoKind = "arrow" | "bolt";
+
 export interface InventoryItem {
   id: string;
   name: string;
   damage?: string;
   damageMod?: number;
   note?: string;
+  count?: number;
+  ammoType?: AmmoKind;
+  ammoKind?: AmmoKind;
 }
 
 export interface Feat {

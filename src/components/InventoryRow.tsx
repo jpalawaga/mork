@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
-import type { InventoryItem } from "../types";
+import type { AmmoKind, InventoryItem } from "../types";
 import { searchCatalog, type CatalogItem } from "../catalog";
 
 interface Props {
@@ -8,6 +8,8 @@ interface Props {
   item: InventoryItem | null;
   onSet: (item: InventoryItem) => void;
   onClear: () => void;
+  ammoRemaining: (kind: AmmoKind) => number;
+  onFire: (kind: AmmoKind) => void;
 }
 
 function uid(): string {
@@ -39,7 +41,14 @@ function canStepDie(damage: string, dir: 1 | -1): boolean {
   return i < DICE.length - 1;
 }
 
-export default function InventoryRow({ index, item, onSet, onClear }: Props) {
+export default function InventoryRow({
+  index,
+  item,
+  onSet,
+  onClear,
+  ammoRemaining,
+  onFire,
+}: Props) {
   const [catalogOpen, setCatalogOpen] = useState(false);
   const [modHover, setModHover] = useState(false);
   const [modPinned, setModPinned] = useState(false);
@@ -83,13 +92,11 @@ export default function InventoryRow({ index, item, onSet, onClear }: Props) {
       if (item) onClear();
       return;
     }
-    onSet({
-      id: item?.id ?? uid(),
-      name,
-      damage: item?.damage,
-      damageMod: item?.damageMod,
-      note: item?.note,
-    });
+    if (item) {
+      onSet({ ...item, name });
+    } else {
+      onSet({ id: uid(), name });
+    }
   }
 
   function pick(c: CatalogItem) {
@@ -98,6 +105,9 @@ export default function InventoryRow({ index, item, onSet, onClear }: Props) {
       name: c.name,
       damage: c.damage,
       note: c.note,
+      count: c.count,
+      ammoType: c.ammoType,
+      ammoKind: c.ammoKind,
     });
     setCatalogOpen(false);
     inputRef.current?.blur();
@@ -292,17 +302,38 @@ export default function InventoryRow({ index, item, onSet, onClear }: Props) {
           onFocus={() => setCatalogOpen(true)}
           onKeyDown={onCatalogKeyDown}
         />
-        {item && (
-          <button
-            type="button"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={onClear}
-            className="flex h-10 w-10 shrink-0 items-center justify-center text-bone/30 hover:text-blood"
-            aria-label={`Clear slot ${index + 1}`}
+        {item?.ammoKind && item.count !== undefined && (
+          <span
+            className={`shrink-0 border px-1.5 py-0.5 font-display text-[0.7rem] tabular-nums ${
+              item.count > 0
+                ? "border-bone/30 text-bone/70"
+                : "border-blood/30 text-blood/70"
+            }`}
+            aria-label={`${item.count} ${item.ammoKind}s remaining`}
           >
-            ✕
-          </button>
+            × {item.count}
+          </span>
         )}
+        {item?.ammoType && (() => {
+          const remaining = ammoRemaining(item.ammoType);
+          const canFire = remaining > 0;
+          return (
+            <button
+              type="button"
+              onClick={() => onFire(item.ammoType!)}
+              disabled={!canFire}
+              aria-label={`Fire ${item.name}`}
+              className={`flex h-10 shrink-0 items-center gap-1 border-2 px-2 font-display text-xs uppercase transition-colors ${
+                canFire
+                  ? "border-blood/60 text-blood hover:border-blood hover:bg-blood hover:text-bone"
+                  : "cursor-not-allowed border-bone/15 text-bone/20"
+              }`}
+            >
+              <span>Fire</span>
+              <span className="tabular-nums opacity-80">{remaining}</span>
+            </button>
+          );
+        })()}
       </div>
       {item?.note && (
         <div className="px-2 pb-1 pl-11 text-xs text-bone/50">{item.note}</div>
