@@ -162,6 +162,7 @@ function CurrencyCell({
           className="input-field h-11 min-w-0 flex-1 text-center font-display text-xl"
           value={value}
           min={0}
+          onFocus={(e) => e.target.select()}
           onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))}
         />
         <button

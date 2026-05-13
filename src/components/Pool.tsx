@@ -37,6 +37,7 @@ export default function Pool({ label, value, onChange, accent }: Props) {
           inputMode="numeric"
           className={`input-field h-11 min-w-0 flex-1 text-center font-display text-2xl ${a.text}`}
           value={value.current}
+          onFocus={(e) => e.target.select()}
           onChange={(e) =>
             onChange({ ...value, current: Number(e.target.value) || 0 })
           }
@@ -63,6 +64,7 @@ export default function Pool({ label, value, onChange, accent }: Props) {
           value={value.max}
           min={0}
           aria-label={`${label} max`}
+          onFocus={(e) => e.target.select()}
           onChange={(e) => {
             const max = Math.max(0, Number(e.target.value) || 0);
             onChange({ max, current: Math.min(value.current, max) });
