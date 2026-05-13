@@ -93,9 +93,9 @@ export const CATALOG: CatalogItem[] = [
   { name: "Zweihänder", priceSilver: 60, damage: "d10" },
 ];
 
-export function searchCatalog(query: string, limit = 8): CatalogItem[] {
+export function searchCatalog(query: string): CatalogItem[] {
   const q = query.trim().toLowerCase();
-  if (!q) return CATALOG.slice(0, limit);
+  if (!q) return CATALOG;
   const starts: CatalogItem[] = [];
   const contains: CatalogItem[] = [];
   for (const item of CATALOG) {
@@ -103,5 +103,5 @@ export function searchCatalog(query: string, limit = 8): CatalogItem[] {
     if (n.startsWith(q)) starts.push(item);
     else if (n.includes(q)) contains.push(item);
   }
-  return [...starts, ...contains].slice(0, limit);
+  return [...starts, ...contains];
 }
