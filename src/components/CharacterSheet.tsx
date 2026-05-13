@@ -79,6 +79,13 @@ export default function CharacterSheet({ character }: { character: Character }) 
             value={character.omens}
             onChange={setOmens}
             accent="rot"
+            help={[
+              "Deal maximum damage with an attack",
+              "Reroll a dice roll (yours or someone else's)",
+              "Lower damage dealt to you by d6",
+              "Neutralize a Crit or Fumble",
+              "Lower one test's DR by −4",
+            ]}
           />
         </section>
       </div>
