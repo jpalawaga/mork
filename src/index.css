@@ -1,0 +1,104 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    background-color: #000;
+    color: #f5f0e1;
+    min-height: 100vh;
+  }
+
+  body {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    -webkit-tap-highlight-color: transparent;
+    background-image:
+      repeating-linear-gradient(
+        45deg,
+        rgba(255, 242, 0, 0.025) 0 12px,
+        transparent 12px 24px
+      );
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font-family: inherit;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply border-2 border-bone/30 bg-ink p-3;
+  }
+  .panel-hazard {
+    @apply border-2 border-hazard/60 bg-ink p-3;
+  }
+  .label {
+    @apply font-display text-[0.65rem] uppercase tracking-widest text-bone/50;
+  }
+  .btn {
+    @apply border-2 border-bone bg-ink px-3 py-1 font-display uppercase text-bone
+           active:translate-x-[2px] active:translate-y-[2px] active:shadow-none
+           shadow-brutal-hazard transition-transform;
+  }
+  .btn-hazard {
+    @apply border-2 border-ink bg-hazard px-3 py-1 font-display uppercase text-ink
+           active:translate-x-[2px] active:translate-y-[2px] active:shadow-none
+           shadow-brutal transition-transform;
+  }
+  .input-field {
+    @apply w-full border-2 border-bone/30 bg-ink px-2 py-1 text-bone
+           focus:border-hazard focus:outline-none;
+  }
+  .skull-divider {
+    background-image: linear-gradient(to right, #fff200 50%, transparent 0%);
+    background-size: 12px 2px;
+    background-repeat: repeat-x;
+    background-position: center;
+    height: 2px;
+  }
+  .hazard-bar {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      #fff200 0 4px,
+      transparent 4px 10px
+    );
+    height: 4px;
+  }
+  .hazard-bar-rot {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      #ff2bd6 0 4px,
+      transparent 4px 10px
+    );
+    height: 4px;
+  }
+  .stamp {
+    display: inline-block;
+    border: 2px solid currentColor;
+    padding: 0.05rem 0.4rem;
+    transform: rotate(-2deg);
+    font-family: "Rubik Mono One", system-ui, sans-serif;
+    letter-spacing: 0.1em;
+  }
+  .meter {
+    @apply relative h-2 w-full border border-bone/30 bg-grave overflow-hidden;
+  }
+  .meter > span {
+    @apply block h-full;
+    transition: width 200ms ease;
+  }
+}
