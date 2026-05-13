@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Pool as PoolType } from "../types";
 
 interface Props {
@@ -17,40 +17,73 @@ const ACCENT = {
 
 export default function Pool({ label, value, onChange, accent, help }: Props) {
   const a = ACCENT[accent];
-  const [helpOpen, setHelpOpen] = useState(false);
   const pct =
     value.max > 0 ? Math.max(0, Math.min(100, (value.current / value.max) * 100)) : 0;
+
+  const [helpHover, setHelpHover] = useState(false);
+  const [helpPinned, setHelpPinned] = useState(false);
+  const helpRef = useRef<HTMLDivElement>(null);
+  const helpVisible = helpHover || helpPinned;
+
+  useEffect(() => {
+    if (!helpPinned) return;
+    const click = (e: MouseEvent) => {
+      if (!helpRef.current?.contains(e.target as Node)) setHelpPinned(false);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setHelpPinned(false);
+    };
+    document.addEventListener("mousedown", click);
+    window.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("mousedown", click);
+      window.removeEventListener("keydown", key);
+    };
+  }, [helpPinned]);
 
   return (
     <div className={`panel border-2 ${a.ring} space-y-2`}>
       <div className="flex items-center gap-2">
         <span className={`label ${a.text}`}>{label}</span>
         {help && (
-          <button
-            type="button"
-            onClick={() => setHelpOpen((o) => !o)}
-            aria-expanded={helpOpen}
-            aria-label={helpOpen ? "Hide help" : "Show help"}
-            className={`flex h-5 w-5 items-center justify-center border font-display text-[0.7rem] leading-none transition-colors ${
-              helpOpen
-                ? `${a.ring} ${a.text}`
-                : `${a.btn} text-bone/40 hover:${a.text}`
-            }`}
+          <div
+            ref={helpRef}
+            className="relative"
+            onMouseEnter={() => setHelpHover(true)}
+            onMouseLeave={() => setHelpHover(false)}
           >
-            i
-          </button>
+            <button
+              type="button"
+              onClick={() => setHelpPinned((p) => !p)}
+              aria-label={helpVisible ? "Hide help" : "Show help"}
+              className={`flex h-5 w-5 items-center justify-center border font-display text-[0.7rem] leading-none transition-colors ${
+                helpVisible
+                  ? `${a.ring} ${a.text}`
+                  : `${a.btn} text-bone/40 hover:${a.text}`
+              }`}
+            >
+              i
+            </button>
+            {helpVisible && (
+              <div
+                role="tooltip"
+                className="absolute left-0 top-full z-30 pt-1"
+              >
+                <ul
+                  className={`w-64 border-2 ${a.ring} bg-ink p-2 text-xs text-bone/80 shadow-brutal space-y-0.5`}
+                >
+                  {help.map((line, i) => (
+                    <li key={i}>
+                      <span className={`${a.text} mr-1`}>†</span>
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
         )}
       </div>
-      {help && helpOpen && (
-        <ul className={`border-l-2 ${a.btn} space-y-0.5 pl-2 text-xs text-bone/80`}>
-          {help.map((line, i) => (
-            <li key={i}>
-              <span className={`${a.text} mr-1`}>†</span>
-              {line}
-            </li>
-          ))}
-        </ul>
-      )}
       <div className="flex items-center gap-2">
         <button
           type="button"
