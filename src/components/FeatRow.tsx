@@ -16,10 +16,14 @@ interface Props {
 export default function FeatRow({ feat, onUpdate, onRemove }: Props) {
   const [open, setOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
+  const [flavorHover, setFlavorHover] = useState(false);
+  const [flavorPinned, setFlavorPinned] = useState(false);
   const containerRef = useRef<HTMLLIElement>(null);
+  const flavorRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const matches = useMemo(() => searchFeats(feat.name), [feat.name]);
+  const flavorVisible = flavorHover || flavorPinned;
 
   useEffect(() => {
     setActiveIdx(0);
@@ -36,10 +40,29 @@ export default function FeatRow({ feat, onUpdate, onRemove }: Props) {
     return () => document.removeEventListener("mousedown", handler);
   }, [open]);
 
+  useEffect(() => {
+    if (!flavorPinned) return;
+    const click = (e: MouseEvent) => {
+      if (!flavorRef.current?.contains(e.target as Node))
+        setFlavorPinned(false);
+    };
+    const key = (e: KeyboardEvent | globalThis.KeyboardEvent) => {
+      if ((e as globalThis.KeyboardEvent).key === "Escape")
+        setFlavorPinned(false);
+    };
+    document.addEventListener("mousedown", click);
+    window.addEventListener("keydown", key as EventListener);
+    return () => {
+      document.removeEventListener("mousedown", click);
+      window.removeEventListener("keydown", key as EventListener);
+    };
+  }, [flavorPinned]);
+
   function pick(entry: FeatEntry) {
     onUpdate({
       name: entry.name,
       desc: formatFeatDesc(entry),
+      flavor: entry.flavor || undefined,
     });
     setOpen(false);
     inputRef.current?.blur();
@@ -82,13 +105,44 @@ export default function FeatRow({ feat, onUpdate, onRemove }: Props) {
       <div className="flex items-center gap-2">
         <input
           ref={inputRef}
-          className="h-10 flex-1 bg-transparent font-display uppercase text-bone placeholder:text-bone/20 focus:outline-none"
+          className="h-10 min-w-0 flex-1 bg-transparent font-display uppercase text-bone placeholder:text-bone/20 focus:outline-none"
           placeholder="Feat name"
           value={feat.name}
           onChange={(e) => onUpdate({ name: e.target.value })}
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
         />
+        {feat.flavor && (
+          <div
+            ref={flavorRef}
+            className="relative"
+            onMouseEnter={() => setFlavorHover(true)}
+            onMouseLeave={() => setFlavorHover(false)}
+          >
+            <button
+              type="button"
+              onClick={() => setFlavorPinned((p) => !p)}
+              aria-label={flavorVisible ? "Hide flavor" : "Show flavor"}
+              className={`flex h-5 w-5 shrink-0 items-center justify-center border font-display text-[0.7rem] leading-none transition-colors ${
+                flavorVisible
+                  ? "border-bone/60 text-bone"
+                  : "border-bone/30 text-bone/40 hover:border-bone/60 hover:text-bone/80"
+              }`}
+            >
+              i
+            </button>
+            {flavorVisible && (
+              <div
+                role="tooltip"
+                className="absolute right-0 top-full z-30 pt-1"
+              >
+                <p className="w-72 max-w-[80vw] border-2 border-bone/40 bg-ink p-2 text-xs italic text-bone/70 shadow-brutal">
+                  {feat.flavor}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
         <button
           type="button"
           onMouseDown={(e) => e.preventDefault()}
@@ -102,7 +156,7 @@ export default function FeatRow({ feat, onUpdate, onRemove }: Props) {
       {hasContent && (
         <textarea
           className="mt-1 w-full resize-y bg-transparent text-sm text-bone/80 placeholder:text-bone/20 focus:outline-none"
-          rows={4}
+          rows={3}
           placeholder="Description / effect"
           value={feat.desc}
           onChange={(e) => onUpdate({ desc: e.target.value })}

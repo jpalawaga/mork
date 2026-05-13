@@ -355,8 +355,5 @@ export function searchFeats(query: string): FeatEntry[] {
 }
 
 export function formatFeatDesc(entry: FeatEntry): string {
-  const parts: string[] = [];
-  if (entry.flavor) parts.push(entry.flavor);
-  for (const e of entry.effects) parts.push(`† ${e}`);
-  return parts.join("\n\n");
+  return entry.effects.map((e) => `† ${e}`).join("\n\n");
 }

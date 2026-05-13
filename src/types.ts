@@ -24,6 +24,7 @@ export interface Feat {
   id: string;
   name: string;
   desc: string;
+  flavor?: string;
 }
 
 export interface Scroll {
